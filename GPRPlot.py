@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel
+from PyQt6.QtWidgets import QWidget, QVBoxLayout, QLabel, QSlider
 from PyQt6.QtCore import QTimer, Qt
 from matplotlib.backends.backend_qtagg import (
     FigureCanvasQTAgg as FigureCanvas,
@@ -19,6 +19,7 @@ class GPRPlotWindow(QWidget):
         main_layout = QVBoxLayout()
         layout  = QVBoxLayout()
         layout2 = QVBoxLayout()
+        layout3 = QVBoxLayout()
 
         title = QLabel("Gaussian Process Regression plot")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -35,8 +36,21 @@ class GPRPlotWindow(QWidget):
 
         layout.addWidget(title)
 
+        # Slider
+        self.label = QLabel("Value: 0")
+        self.slider = QSlider(Qt.Orientation.Horizontal)  # Horizontal slider
+        self.slider.setMinimum(0)
+        self.slider.setMaximum(20)
+        self.slider.setValue(10)
+        self.slider.setTickInterval(1)
+        self.slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.slider.valueChanged.connect(lambda value: self.plot(n_samples, noise_param, kernel, param_1, param_2, value))
+        layout3.addWidget(self.label)
+        layout3.addWidget(self.slider)
+
         main_layout.addLayout(layout,  stretch=1)
         main_layout.addLayout(layout2, stretch=10)
+        main_layout.addLayout(layout3, stretch=1)
 
         self.setLayout(main_layout)
 
@@ -70,11 +84,11 @@ class GPRPlotWindow(QWidget):
     def option_selected(self, text):
         self.combo_label.setText(f"You selected: {text}")
 
-    def plot(self, n_samples, noise_param, kernel_in, param_1, param_2):
+    def plot(self, n_samples, noise_param, kernel_in, param_1, param_2, value=10):
         # 1. Generate training data (noisy sine wave)
         rng = np.random.default_rng(0)
         X = np.linspace(0, 10, n_samples).reshape(-1, 1)
-        y = np.sin(X).ravel() + rng.normal(0, noise_param, X.shape[0])  # noise added
+        y = (value / 10.0) * np.sin(X).ravel() + rng.normal(0, noise_param, X.shape[0])  # noise added
 
         # 2. Define kernel:
         if kernel_in == 'RBF':
@@ -96,7 +110,7 @@ class GPRPlotWindow(QWidget):
 
         # 4. Predict
         X_test = np.linspace(0, 10, 1000).reshape(-1, 1)
-        y_exact = np.sin(X_test).ravel()
+        y_exact = (value / 10.0) * np.sin(X_test).ravel()
         y_mean, y_std = gpr.predict(X_test, return_std=True)
 
         ax = self.canvas.figure.add_subplot(111)

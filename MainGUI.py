@@ -18,6 +18,7 @@ class MainWindow(QWidget):
         self.open_windows = []
 
     def init_ui(self):
+
         # Layouts
         main_layout = QHBoxLayout()
         left_panel  = QVBoxLayout()

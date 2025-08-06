@@ -1,8 +1,5 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QComboBox, QLineEdit, QGridLayout
 from PyQt6.QtCore import QTimer, Qt
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.figure import Figure
-import numpy as np
 
 from GPRPlot import GPRPlotWindow
 
@@ -53,6 +50,9 @@ class GPRWindow(QWidget):
 
             layout_method.addWidget(self.input_label[-1], row, 0)   # (row, column)
             layout_method.addWidget(self.input_edit[-1],  row, 1)
+
+        self.input_label[-1].setVisible(False)
+        self.input_edit[-1].setVisible(False)
 
         # Samples input
         self.number_input_label = QLabel("Number of samples:")
@@ -122,7 +122,7 @@ class GPRWindow(QWidget):
         param_1     = float(self.input_edit[0].text())
         param_2     = float(self.input_edit[1].text())
         kernel      = self.combo_kernel.currentText()
-        win = GPRPlotWindow(n_samples, noise_param, kernel, param_1, param_2)
+        win         = GPRPlotWindow(n_samples, noise_param, kernel, param_1, param_2)
         self.open_windows.append(win)
         win.show()
 
